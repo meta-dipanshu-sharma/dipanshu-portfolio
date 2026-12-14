@@ -133,18 +133,74 @@ Rules:
 KNOWLEDGE BASE:
 ${KNOWLEDGE_BASE}`;
 
+// Override with the GROQ_MODEL env var if Groq retires this one
+// (llama-3.1-8b-instant was shut down on 16 Aug 2026).
+const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+
+const MAX_MESSAGES = 10;
+const MAX_CHARS = 1000;
+
+// Best-effort per-instance rate limit: 20 questions per IP per 10 minutes.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_PER_WINDOW = 20;
+const hits = new Map<string, number[]>();
+
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > MAX_PER_WINDOW;
+}
+
+function clientIp(req: VercelRequest): string {
+  const fwd = req.headers['x-forwarded-for'];
+  const first = Array.isArray(fwd) ? fwd[0] : fwd?.split(',')[0];
+  return first?.trim() || 'unknown';
+}
+
+type ChatMessage = { role: 'user' | 'assistant'; content: string };
+
+// Only pass through user/assistant turns, so a client can't inject a system prompt.
+function sanitize(messages: unknown[]): ChatMessage[] {
+  return messages
+    .filter(
+      (m): m is ChatMessage =>
+        !!m &&
+        typeof m === 'object' &&
+        ((m as ChatMessage).role === 'user' || (m as ChatMessage).role === 'assistant') &&
+        typeof (m as ChatMessage).content === 'string',
+    )
+    .slice(-MAX_MESSAGES)
+    .map(({ role, content }) => ({ role, content: content.slice(0, MAX_CHARS) }));
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { messages } = req.body;
+  const { messages } = req.body ?? {};
 
   if (!messages || !Array.isArray(messages)) {
     return res.status(400).json({ error: 'Invalid request body' });
   }
 
-  const recentMessages = messages.slice(-10);
+  const recentMessages = sanitize(messages);
+  if (recentMessages.length === 0 || recentMessages[recentMessages.length - 1].role !== 'user') {
+    return res.status(400).json({ error: 'Invalid request body' });
+  }
+
+  if (rateLimited(clientIp(req))) {
+    return res.status(429).json({
+      reply: "You've asked a lot of questions in a short time. Please try again in a few minutes, or email Dipanshu directly.",
+    });
+  }
+
+  if (!process.env.GROQ_API_KEY) {
+    console.error('Chat: GROQ_API_KEY is not set');
+    return res.status(500).json({ error: 'AI service not configured' });
+  }
 
   try {
     const response = await fetch(GROQ_API_URL, {
@@ -154,12 +210,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'llama-3.1-8b-instant',
+        model: MODEL,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           ...recentMessages,
         ],
-        max_tokens: 400,
+        // gpt-oss is a reasoning model: its reasoning tokens count toward this cap.
+        max_completion_tokens: 1024,
+        reasoning_effort: 'low',
         temperature: 0.6,
         stream: false,
       }),
@@ -167,12 +225,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (!response.ok) {
       const error = await response.text();
-      console.error('Groq API error:', error);
+      console.error('Groq API error:', response.status, error);
       return res.status(502).json({ error: 'AI service unavailable' });
     }
 
     const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content ?? 'Sorry, I could not generate a response.';
+    const reply = data.choices?.[0]?.message?.content?.trim() || 'Sorry, I could not generate a response.';
 
     return res.status(200).json({ reply });
 

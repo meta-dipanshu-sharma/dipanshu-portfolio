@@ -40,5 +40,7 @@ lerna-debug.log*
 .cache/
 coverage/
 *.tsbuildinfo
+vite.config.js
+vite.config.d.ts
 .eslintcache
 .vercel

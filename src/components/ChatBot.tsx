@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './ChatBot.scss';
-import { useTrackEvent } from '@/hooks/useApi';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -10,7 +9,7 @@ interface Message {
 
 const SUGGESTED_QUESTIONS = [
   'What stack do you work with?',
-  'Are you open to remote roles?',
+  'Where are you based?',
   'What did you build at Cisco?',
   'What did you build at Kaufland?',
 ];
@@ -30,7 +29,6 @@ export function ChatBot() {
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { mutate: trackEvent } = useTrackEvent();
 
   // Scroll to latest message
   useEffect(() => {
@@ -50,10 +48,6 @@ export function ChatBot() {
     setMessages(next);
     setInput('');
     setLoading(true);
-    trackEvent({
-      eventType: 'chatbot_question',
-      payload: { question: text.trim() },
-    });
 
     try {
       const res = await fetch('/api/chat', {
@@ -101,10 +95,7 @@ export function ChatBot() {
       {/* Floating trigger button */}
       <motion.button
         className={`chatbot__trigger ${open ? 'chatbot__trigger--open' : ''}`}
-        onClick={() => {
-          setOpen((v) => !v);
-          if (!open) trackEvent({ eventType: 'chatbot_open' });
-        }}
+        onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close chat' : 'Ask me anything'}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useContactForm, useTrackEvent } from "@hooks/useApi";
+import { submitContact } from "@/services/api";
 import "./ContactForm.scss";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -12,17 +12,14 @@ export function ContactForm() {
     company: "",
     subject: "",
     message: "",
+    website: "", // honeypot, hidden from real users
   });
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle",
+  );
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const { mutate: trackEvent } = useTrackEvent();
-  const {
-    mutate: submit,
-    isPending,
-    isSuccess,
-    isError,
-    error,
-    reset,
-  } = useContactForm();
+  const isPending = status === "sending";
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -30,17 +27,30 @@ export function ContactForm() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    submit(form, {
-      onSuccess: () => {
-        trackEvent({ eventType: "contact_submit" });
-        setForm({ name: "", email: "", company: "", subject: "", message: "" });
-      },
-    });
+    if (isPending) return;
+    setStatus("sending");
+    try {
+      await submitContact(form);
+      setForm({
+        name: "",
+        email: "",
+        company: "",
+        subject: "",
+        message: "",
+        website: "",
+      });
+      setStatus("sent");
+    } catch (err) {
+      setErrorMessage(
+        (err as Error)?.message || "Something went wrong. Please try again.",
+      );
+      setStatus("error");
+    }
   }
 
-  if (isSuccess) {
+  if (status === "sent") {
     return (
       <motion.div
         className="contact-form__success"
@@ -55,7 +65,7 @@ export function ContactForm() {
         <p className="contact-form__success-sub">
           I'll get back to you within 24 hours on weekdays.
         </p>
-        <button className="btn btn--ghost" onClick={reset}>
+        <button className="btn btn--ghost" onClick={() => setStatus("idle")}>
           Send another message
         </button>
       </motion.div>
@@ -151,15 +161,26 @@ export function ContactForm() {
         />
       </div>
 
-      {isError && (
+      {/* Honeypot: bots fill every field, people never see this one */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden
+        value={form.website}
+        onChange={handleChange}
+        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+      />
+
+      {status === "error" && (
         <motion.p
           className="contact-form__error"
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
-          {(error as Error)?.message ||
-            "Something went wrong. Please try again."}
+          {errorMessage}
         </motion.p>
       )}
 

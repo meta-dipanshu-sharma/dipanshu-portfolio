@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { useTrackEvent } from '@hooks/useApi';
 import { useDevMode } from '@/context/DevModeContext';
 
 /**
@@ -15,7 +14,6 @@ import { useDevMode } from '@/context/DevModeContext';
 export function useScrollSection<T extends HTMLElement>(id: string) {
   const ref = useRef<T | null>(null);
   const { setActiveSection } = useDevMode();
-  const { mutate: trackEvent } = useTrackEvent();
 
   // Capture the latest setter into a ref so the effect deps stay constant.
   const setActiveSectionRef = useRef(setActiveSection);
@@ -32,7 +30,6 @@ export function useScrollSection<T extends HTMLElement>(id: string) {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             setActiveSectionRef.current(id);
-            trackEvent({ eventType: 'section_view', payload: { section: id } });
           }
         }
       },

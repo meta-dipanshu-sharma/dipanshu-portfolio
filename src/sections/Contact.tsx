@@ -3,14 +3,12 @@ import { SectionHeader } from '@components/SectionHeader';
 import { useScrollSection } from '@hooks/useScrollSection';
 import { profile, education } from '@data/portfolio';
 import './Contact.scss';
-import { useResumeDownload } from '@/hooks/useApi';
 import { ContactForm } from '@/components/ContactForm';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function Contact() {
   const ref = useScrollSection<HTMLElement>('contact');
-  const { mutate: download, isPending } = useResumeDownload();
 
   const channels = [
     {
@@ -180,10 +178,11 @@ export function Contact() {
               </span>
             </div>
           </div>
-          <button
+          <a
             className="contact__resume-btn"
-            onClick={() => download()}
-            disabled={isPending}
+            href="/DipanshuSharmaResume.pdf"
+            target="_blank"
+            rel="noopener"
             aria-label="Download Dipanshu Sharma's resume as PDF"
           >
             <svg
@@ -193,38 +192,16 @@ export function Contact() {
               fill="none"
               aria-hidden
             >
-              {isPending ? (
-                <circle
-                  cx="7.5"
-                  cy="7.5"
-                  r="5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeDasharray="20"
-                  strokeDashoffset="10"
-                  strokeLinecap="round"
-                >
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    from="0 7.5 7.5"
-                    to="360 7.5 7.5"
-                    dur="0.8s"
-                    repeatCount="indefinite"
-                  />
-                </circle>
-              ) : (
-                <path
-                  d="M7.5 2v8M4 7l3.5 3.5L11 7M2.5 13h10"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              )}
+              <path
+                d="M7.5 2v8M4 7l3.5 3.5L11 7M2.5 13h10"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
-            <span>{isPending ? 'Preparing...' : 'Download PDF'}</span>
-          </button>
+            <span>Download PDF</span>
+          </a>
         </motion.div>
 
         {/* Education + footer block */}
