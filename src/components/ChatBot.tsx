@@ -10,7 +10,7 @@ interface Message {
 const SUGGESTED_QUESTIONS = [
   'What stack do you work with?',
   'Where are you based?',
-  'What did you build at Cisco?',
+  'Have you built AI features?',
   'What did you build at Kaufland?',
 ];
 

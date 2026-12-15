@@ -24,7 +24,7 @@ const categoryMeta: Record<SkillCategory, { label: string; color: string; descri
   backend: { label: 'Backend', color: '#5ee2f0', description: 'Services and data layers I build and own.' },
   cloud: { label: 'Cloud', color: '#f5c84b', description: 'Infrastructure, event-driven systems and observability.' },
   tooling: { label: 'Tooling', color: '#c8c8cf', description: 'CI/CD, testing, build tooling.' },
-  ai: { label: 'AI', color: '#ff7a3d', description: 'AI-augmented delivery and custom Claude Code skills.' },
+  ai: { label: 'AI', color: '#ff7a3d', description: 'LLM features in production (RAG, MCP) and AI-assisted delivery.' },
 };
 
 export function Stack() {

@@ -48,7 +48,7 @@ export function Contact() {
           index="03"
           label="Contact / Sign-off"
           title="Let's build something that scales."
-          description="Currently in Berlin but open to relocation anywhere in Germany, open to senior frontend & full-stack roles where the problems are hard, the team is sharp, and the work matters."
+          description="Currently in Berlin but open to relocation anywhere in Germany, open to senior full stack, AI engineering and frontend roles where the problems are hard, the team is sharp, and the work matters."
         />
 
         {/* Editorial CTA card */}
@@ -62,7 +62,7 @@ export function Contact() {
           <div className="contact__lead-inner">
             <span className="contact__eyebrow">Open for</span>
             <h3 className="contact__statement">
-              Senior frontend, and full stack roles —
+              Senior full stack, AI and frontend roles —
               <em> anywhere in Germany</em>.
             </h3>
             <p className="contact__sub">
@@ -174,7 +174,7 @@ export function Contact() {
             <div className="contact__resume-meta">
               <span className="contact__resume-title">Resume</span>
               <span className="contact__resume-sub">
-                Dipanshu Sharma · Full Stack Engineer · 2026
+                Dipanshu Sharma · Full Stack &amp; AI · 2026
               </span>
             </div>
           </div>

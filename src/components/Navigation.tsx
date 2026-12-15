@@ -37,7 +37,7 @@ export function Navigation() {
           <span className="nav__brand-mark">DS</span>
           <span className="nav__brand-meta">
             <span className="nav__brand-name">Dipanshu Sharma</span>
-            <span className="nav__brand-role">FullStack Engineer · Berlin</span>
+            <span className="nav__brand-role">Full Stack &amp; AI · Berlin</span>
           </span>
         </button>
 

@@ -46,7 +46,7 @@ export function Hero() {
               <span className="hero__status-led" aria-hidden />
               <span className="hero__status-text">
                 <span className="hero__status-mono">AVAILABLE</span> — Full
-                Stack Engineer · Senior · Berlin / Germany
+                Stack &amp; AI Engineer · Berlin · Open to relocation in Germany
               </span>
             </motion.div>
 
@@ -68,7 +68,7 @@ export function Hero() {
             {/* The headline — staggered, editorial */}
             <h1
               className="hero__title"
-              aria-label={`${profile.name} — ${profile.title} — Building interfaces that scale to millions`}
+              aria-label={`${profile.name} — ${profile.title} — I build products from UI to AI`}
             >
               <motion.span
                 className="hero__title-line"
@@ -78,7 +78,7 @@ export function Hero() {
               >
                 <span className="hero__title-word">I Build</span>{" "}
                 <span className="hero__title-word hero__title-word--italic">
-                  interfaces
+                  products
                 </span>
               </motion.span>
 
@@ -88,9 +88,9 @@ export function Hero() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.9, delay: 0.48, ease: EASE }}
               >
-                <span className="hero__title-word">that scale to</span>{" "}
+                <span className="hero__title-word">from UI to</span>{" "}
                 <span className="hero__title-word hero__title-word--accent">
-                  millions
+                  AI
                 </span>
                 <span className="hero__title-cursor" aria-hidden>
                   ▌
@@ -108,7 +108,8 @@ export function Hero() {
               {profile.subtitle} with{" "}
               <strong>{profile.yearsExperience}+ years</strong> shipping
               enterprise-scale collaboration tools at <em>Cisco Webex</em>,
-              checkout and payment systems at <em>Kaufland</em>, and robust,
+              checkout, payments and AI features (RAG, MCP) at{" "}
+              <em>Kaufland</em>, and robust,
               end-to-end web products for global clients.
             </motion.p>
 
@@ -196,13 +197,13 @@ export function Hero() {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.8, delay: 0.9, ease: EASE }}
       >
-        <SidebarLine label="LOCATION" value={profile.location} />
+        <SidebarLine label="LOCATION" value="Berlin · open to relocating in Germany" />
         <SidebarLine label="ROLE" value={profile.title} />
         <SidebarLine
           label="YEARS"
           value={`${profile.yearsExperience}+ shipped`}
         />
-        <SidebarLine label="FOCUS" value="Scale · Friction · AI" />
+        <SidebarLine label="FOCUS" value="Full Stack · AI · Frontend" />
         <SidebarLine label="STATUS" value="Open to opportunities" highlight />
       </motion.aside>
     </section>

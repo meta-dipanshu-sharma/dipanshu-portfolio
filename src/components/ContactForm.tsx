@@ -136,7 +136,7 @@ export function ContactForm() {
             id="cf-subject"
             name="subject"
             type="text"
-            placeholder="Senior Frontend role"
+            placeholder="Senior Full Stack role"
             value={form.subject}
             onChange={handleChange}
             disabled={isPending}
